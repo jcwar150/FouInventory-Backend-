@@ -1,28 +1,28 @@
 const express = require('express');
 const { Pool } = require('pg');
-const cors = require('cors');
-require('dotenv').config();
-
 const app = express();
-app.use(express.json());
-app.use(cors());
 
+app.use(express.json());
+
+// Conexión a PostgreSQL directamente aquí
 const pool = new Pool({
   connectionString: process.env.DATABASE_URL,
   ssl: { rejectUnauthorized: false }
 });
 
-// Importar rutas
-const usuariosRoutes = require('./routes/usuarios');
-const inventariosRoutes = require('./routes/inventarios');
-const productosRoutes = require('./routes/productos');
+// Montar rutas pasando el pool
+const usuariosRouter = require('./routes/usuarios')(pool);
+app.use('/usuarios', usuariosRouter);
 
-// Usar rutas
-app.use('/usuarios', usuariosRoutes(pool));
-app.use('/inventarios', inventariosRoutes(pool));
-app.use('/productos', productosRoutes(pool));
+const inventariosRouter = require('./routes/inventarios')(pool);
+app.use('/inventarios', inventariosRouter);
 
-app.listen(3000, () => console.log("Servidor corriendo en puerto 3000"));
+const productosRouter = require('./routes/productos')(pool);
+app.use('/productos', productosRouter);
+
+app.listen(process.env.PORT || 3000, () => {
+  console.log('Servidor corriendo...');
+});
 
 
 
