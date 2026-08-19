@@ -21,7 +21,7 @@ pool.query('SELECT NOW()', (err, res) => {
 // Importar rutas
 const usuariosRoutes = require('./routes/usuarios');
 console.log("📌 Montando rutas de usuarios...");
-const inventarioRoutes = require('./routes/inventario');
+const inventarioRoutes = require('./routes/inventarios');
 console.log("📂 Archivo inventario.js cargado");
 
 // Usar rutas
