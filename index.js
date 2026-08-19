@@ -12,21 +12,15 @@ const pool = new Pool({
   ssl: { rejectUnauthorized: false }
 });
 
-// Probar conexión
-pool.query('SELECT NOW()', (err, res) => {
-  if (err) console.error("❌ Error de conexión:", err);
-  else console.log("✅ Conectado a Render:", res.rows[0]);
-});
-
 // Importar rutas
 const usuariosRoutes = require('./routes/usuarios');
-console.log("📌 Montando rutas de usuarios...");
-const inventarioRoutes = require('./routes/inventarios');
-console.log("📂 Archivo inventario.js cargado");
+const inventariosRoutes = require('./routes/inventarios');
+const productosRoutes = require('./routes/productos');
 
 // Usar rutas
 app.use('/usuarios', usuariosRoutes(pool));
-app.use('/inventario', inventarioRoutes(pool));
+app.use('/inventarios', inventariosRoutes(pool));
+app.use('/productos', productosRoutes(pool));
 
 app.listen(3000, () => console.log("Servidor corriendo en puerto 3000"));
 
