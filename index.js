@@ -35,7 +35,7 @@ app.post('/upload', upload.single('image'), (req, res) => {
   }
 
   // Render expone tu backend con un dominio público
-  const imageUrl = `https://tu-backend.onrender.com/uploads/${req.file.filename}`;
+  const imageUrl = `https://fouinventory-backend.onrender.com/uploads/${req.file.filename}`;
   res.json({ url: imageUrl });
 });
 
