@@ -71,15 +71,52 @@ module.exports = (pool) => {
     }
   });
 
+  // Editar únicamente cantidad
+  router.patch('/:id/cantidad', async (req, res) => {
+    const { id } = req.params;
+    const { cantidad } = req.body;
+    try {
+      const result = await pool.query(
+        'UPDATE productos SET cantidad = $1 WHERE id = $2 RETURNING *',
+        [cantidad, id]
+      );
+      if (result.rows.length === 0) {
+        return res.status(404).json({ mensaje: 'Producto no encontrado' });
+      }
+      res.json(result.rows[0]);
+    } catch (err) {
+      console.error(err);
+      res.status(500).json({ mensaje: 'Error al actualizar cantidad' });
+    }
+  });
+
   // Eliminar producto
   router.delete('/:id', async (req, res) => {
     const { id } = req.params;
     try {
-      await pool.query('DELETE FROM productos WHERE id=$1', [id]);
-      res.json({ mensaje: 'Producto eliminado' });
+      const result = await pool.query('DELETE FROM productos WHERE id=$1 RETURNING *', [id]);
+      if (result.rows.length === 0) {
+        return res.status(404).json({ mensaje: 'Producto no encontrado' });
+      }
+      res.json({ mensaje: 'Producto eliminado correctamente' });
     } catch (err) {
       console.error(err);
       res.status(500).json({ mensaje: 'Error al eliminar producto' });
+    }
+  });
+
+  // Buscar productos por nombre
+  router.get('/buscar/:nombre', async (req, res) => {
+    const { nombre } = req.params;
+    try {
+      const result = await pool.query(
+        'SELECT * FROM productos WHERE nombre_producto ILIKE $1',
+        [`%${nombre}%`]
+      );
+      res.json(result.rows);
+    } catch (err) {
+      console.error(err);
+      res.status(500).json({ mensaje: 'Error al buscar productos' });
     }
   });
 
