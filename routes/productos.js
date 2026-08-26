@@ -3,12 +3,13 @@ const express = require('express');
 module.exports = (pool) => {
   const router = express.Router();
 
-  // Crear producto
+  // Crear producto (recibe la URL de Cloudinary desde el frontend)
   router.post('/', async (req, res) => {
     const { id_inventario, nombre_producto, cantidad, categoria, image_url, cantidad_minima } = req.body;
     try {
       const result = await pool.query(
-        'INSERT INTO productos (id_inventario, nombre_producto, cantidad, categoria, image_url, cantidad_minima) VALUES ($1,$2,$3,$4,$5,$6) RETURNING *',
+        `INSERT INTO productos (id_inventario, nombre_producto, cantidad, categoria, image_url, cantidad_minima)
+         VALUES ($1,$2,$3,$4,$5,$6) RETURNING *`,
         [id_inventario, nombre_producto, cantidad, categoria, image_url, cantidad_minima]
       );
       res.json(result.rows[0]);
@@ -39,7 +40,9 @@ module.exports = (pool) => {
     const { nombre_producto, cantidad, categoria, image_url, cantidad_minima } = req.body;
     try {
       const result = await pool.query(
-        'UPDATE productos SET nombre_producto=$1, cantidad=$2, categoria=$3, image_url=$4, cantidad_minima=$5 WHERE id=$6 RETURNING *',
+        `UPDATE productos
+         SET nombre_producto=$1, cantidad=$2, categoria=$3, image_url=$4, cantidad_minima=$5
+         WHERE id=$6 RETURNING *`,
         [nombre_producto, cantidad, categoria, image_url, cantidad_minima, id]
       );
       if (result.rows.length === 0) {
@@ -122,3 +125,4 @@ module.exports = (pool) => {
 
   return router;
 };
+
